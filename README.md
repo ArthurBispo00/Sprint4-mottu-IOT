@@ -132,7 +132,7 @@ Todos os membros do grupo participam da explicação e da demonstração.
 Para uma visão completa e operacional da solução, unindo a precisão do Radar Motu e a gestão do Mottu Web, assista à nossa apresentação final.
 
 > ### 🎥 **[ASSISTIR AO VÍDEO DE DEMONSTRAÇÃO NO YOUTUBE]**
-> *https://youtu.be/tbgaiadZxA4*
+> *https://youtu.be/Fv1Byv1YK8o*
 
 ---
 
