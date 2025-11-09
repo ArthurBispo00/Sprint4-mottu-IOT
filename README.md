@@ -1,6 +1,6 @@
-# 🚀 Radar Motu: Sistema de Localização Veicular Indoor de Alta Precisão
+# 🚀 MOTTU: Ecossistema 360° de Gestão e Localização Veicular
 
-### *Sua frota sob controle, seu pátio na palma da mão.*
+### *Da precisão do rastreamento Indoor (Radar Motu) ao controle total da frota (Mottu Web).*
 
 
 ## 👨‍💻👩‍💻👩‍💻 Equipe de Desenvolvimento**
@@ -17,38 +17,56 @@
 
 ---
 
-## 📋 Tabela de Conteúdos (Será preenchida ao final)
+## 📋 Tabela de Conteúdos
 
+Visão Geral do Projeto (Solução 360°)
+
+Arquitetura Integrada e Fluxo de Dados
+
+Componente IoT & Operacional (Radar Motu)
+
+Componente Gerencial & Administrativo (Mottu Web)
+
+Atendimento aos Critérios da Sprint Final (4)
+
+Demonstração Final em Vídeo
+
+Tecnologias Utilizadas
+
+Estrutura do Projeto
+
+Como Rodar o Projeto
 ---
 
 ## 1. Visão Geral do Projeto
 
-O **Radar Motu** é uma solução completa e robusta de IoT (Internet of Things) desenvolvida para resolver um problema crítico em pátios de veículos: a localização rápida e precisa de motocicletas. O sistema eleva a operação de pátio de um processo manual e demorado para uma solução digital, eficiente e confiável.
+. Visão Geral do Projeto (Solução 360°)
+O Ecossistema Mottu é a solução completa e final para o desafio de gestão de pátios. O projeto evoluiu de um sistema de localização (Radar Motu) para uma plataforma de gerenciamento total (Mottu Web) que utiliza a localização precisa como seu principal insumo.
 
-Para alcançar este objetivo, desenvolvemos um ecossistema completo que inclui:
-* **Hardware de Baixo Custo:** Utilizando microcontroladores ESP32 como âncoras e como dispositivo rastreável (TAG).
-* **APIs Especializadas:** Duas APIs criadas por nós:
-    1.  Uma **API de Reconhecimento de Placas (OCR)** que digitaliza e identifica os veículos.
-    2.  Uma **API de Triangulação** que processa os dados dos sensores para calcular a localização em tempo real.
-* **Aplicação Móvel Intuitiva:** Um app que centraliza as operações, permitindo ao operador escanear uma placa, visualizar a localização exata da moto em um mapa digital e usar um radar de proximidade para a localização final.
+O sistema se divide em dois pilares interligados, garantindo a funcionalidade Ponta a Ponta:
 
-Este projeto representa uma solução de ponta a ponta, desde a captura de dados no ambiente físico até a sua apresentação inteligente na interface do operador.
+1. Radar Motu (IoT & Mobile): Focado na captura de dados físicos (RSSI via ESP32) e na operação em campo (App de localização e radar de proximidade).
 
-## 2. Arquitetura da Solução IoT
+2. Mottu Web (Java & Dashboard): Focado na gestão administrativa (clientes, veículos, pátios), segurança e persistência de longo prazo no Oracle Database.
 
-O projeto foi construído sobre um ecossistema IoT coeso e de ponta a ponta. A arquitetura foi dividida em camadas, demonstrando o fluxo claro dos dados, desde o ambiente físico até a interface do usuário.
+Essa integração demonstra a coerência e o domínio técnico em múltiplas disciplinas, essenciais para a avaliação final.
 
-### Camada Física (Hardware - O Pátio Conectado)
+## 2. Arquitetura Integrada e Fluxo de Dados
 
-* **Dispositivo Móvel (A Moto/TAG):**
-    * Para o MVP, utilizamos um **ESP32 DEVKIT V1** como dispositivo rastreável, simulando a TAG que seria acoplada à moto.
-    * Ele é programado via **IDE do Arduino** para atuar como um beacon Bluetooth Low Energy (BLE), transmitindo continuamente sua identidade.
-    * A alimentação é feita por um **Power Bank**, com o plano de evoluir para uma solução com baterias recarregáveis em uma versão futura.
+A arquitetura do projeto final é composta por dois backends trabalhando em sinergia, garantindo a separação de responsabilidades (SoC).
 
-* **Âncoras (Gateways de Dados):**
-    * A infraestrutura do pátio é composta por **4 Âncoras**, cada uma sendo um **ESP32 DEVKIT V1**.
-    * Sua função é atuar como *gateways*: elas escaneiam o ambiente, capturam os sinais BLE emitidos pela TAG e medem a intensidade do sinal recebido (**RSSI**).
-    * Cada âncora é equipada com um **Buzzer** para testes de comandos remotos e alimentada por um **Power Bank**, garantindo flexibilidade na instalação.
+Fluxo de Comunicação de Dados
+Captura de Dados (Hardware): As Âncoras ESP32 capturam o RSSI da TAG BLE (moto).
+
+API IoT (Python/FastAPI): O radarmotu-api recebe os dados de RSSI, calcula a coordenada (X, Y) do veículo via triangulação e armazena o dado de localização em um banco de dados local (SQLite).
+
+Integração (Java/Spring Boot): O Mottu Web (o backend Java) atua como a API Mestra. Ele consome os dados de localização (X, Y) do radarmotu-api via endpoint dedicado e os associa às entidades de gestão (Veículos, Pátios, etc.) persistidas no Oracle Database.
+
+Interfaces:
+
+O radarmotu-app (Mobile) consome a posição X, Y do backend Python para a interface de campo.
+
+O Dashboard Web (Java/Thymeleaf) exibe a localização em tempo real (consumida do Python) juntamente com as informações de gestão (status, clientes, etc.) do Oracle.
 
 ### Camada de Processamento (Backend - O Cérebro da Operação)
 
@@ -65,147 +83,102 @@ O projeto foi construído sobre um ecossistema IoT coeso e de ponta a ponta. A a
     * Ele **consome os dados já processados** pelo backend. Ao invés de receber dados brutos de RSSI, ele solicita à API a posição final da moto.
     * Sua principal função é **visualizar os dados**: exibir a localização no "Mapa do Pátio" e a proximidade no "Radar", garantindo uma experiência de usuário fluida e intuitiva.
 
-## 3. Atendendo aos Critérios da 3ª Sprint
+## 3. Componente IoT & Operacional (Radar Motu)
 
-O projeto foi meticulosamente planejado e executado para satisfazer e exceder todos os critérios de avaliação propostos para esta Sprint.
+O Radar Motu é o motor de localização de alta precisão do sistema.
 
-### ✅ Comunicação entre Sensores/Visão e Backend | `(até 30 pts)`
+Camada Física (Hardware)
+Âncoras (4x ESP32): Atuam como gateways, escaneando o ambiente e enviando o RSSI da TAG via Wi-Fi.
 
-A comunicação é o coração da nossa solução IoT e foi implementada com sucesso, garantindo um fluxo de dados robusto e em tempo real.
+TAG Móvel (ESP32): Simula o dispositivo rastreável acoplado à moto, transmitindo o sinal BLE.
 
-1.  **Comunicação Sensores ➔ Backend (IoT):**
-    * As 4 âncoras ESP32 capturam os dados brutos de RSSI da TAG móvel.
-    * Esses dados são enviados via Wi-Fi (HTTP) para endpoints específicos da nossa **`radarmotu-api`**. O payload enviado é estruturado, contendo `ID_DA_ANCORA`, `ID_DA_TAG` e `VALOR_RSSI`.
-    * Este fluxo de "telemetria" é a base para o sistema de localização.
+Camada de Processamento (Backend Python)
+radarmotu-api (FastAPI): Responsável exclusivo pela ingestão de telemetria e pelo Algoritmo de Triangulação customizado que calcula as coordenadas X, Y do veículo no pátio.
 
-2.  **Comunicação Visão ➔ Backend (OCR):**
-    * O aplicativo utiliza nossa **API de reconhecimento de placas customizada**.
-    * A placa, uma vez digitalizada e convertida para string, é enviada para um endpoint no backend (ex: `/vehicles/find-by-plate`).
-    * O backend valida a placa no banco de dados e retorna a TAG associada, integrando o mundo físico (placa) ao nosso ecossistema digital (TAG).
+Camada de Operação (Frontend Mobile)
+radarmotu-app (React Native): Oferece a interface ao operador:
 
-### ✅ Dashboard/Output Visual com Dados em Tempo Real | `(até 30 pts)`
+Dashboard Mapa do Pátio: Visualização da coordenada X, Y do veículo em tempo real.
 
-O `radarmotu-app` funciona como um dashboard operacional completo, fornecendo ao usuário final um output visual claro e dinâmico dos dados processados pelo backend.
+Radar de Proximidade: Ferramenta final de busca que exibe a Distância e o RSSI dinamicamente.
 
-* **Dashboard Principal (Mapa do Pátio):** Esta tela exibe a posição calculada da moto (ponto verde) sobre uma planta do pátio. A interface consome os dados de coordenadas (X, Y) da API e atualiza a posição em tempo real, oferecendo uma visão macro da localização do ativo.
-* **Output de Alta Precisão (Radar de Proximidade):** Para a busca final, o radar exibe a **Distância** e o **RSSI** em tempo real. Esses valores mudam dinamicamente conforme o operador se aproxima do veículo, servindo como um output visual e numérico preciso para a localização final.
+OCR (Reconhecimento de Placas): Agiliza a identificação do veículo no pátio.
 
-| Mapa do Pátio (Dashboard) | Radar de Proximidade (Output Real-Time) |
-| :---: | :---: |
-| ![Mapa do Pátio](./assets/Image/mapa-do-patio.jpg) | ![Radar de Proximidade](/assets/Image/radar-de-proximidade.jpg) |
+## 4. Componente Gerencial & Administrativo (Mottu Web)
 
+O Mottu Web é o sistema de gestão central, desenvolvido em Java com Spring Boot, que garante a robustez, segurança e persistência de todo o ambiente de negócios.
 
-### ✅ Persistência e Estruturação dos Dados | `(até 20 pts)`
+Principais Funcionalidades (Dashboard Gerencial)
+Gestão de Entidades: CRUD completo para Pátios, Zonas, Boxes, Clientes e Veículos.
 
-Garantimos a integridade e a organização dos dados através de uma arquitetura de backend bem definida.
+Persistência Corporativa: Utiliza Oracle Database 23c para armazenamento de dados críticos, gerenciado pelo Spring Data JPA e migrações Flyway.
 
-* **Persistência:** Utilizamos um banco de dados **SQLite** (`radarmotu.db`), que é leve, serverless e ideal para o escopo do nosso MVP. Ele armazena todas as informações essenciais da aplicação.
-* **Estrutura:** Seguimos as melhores práticas do FastAPI, utilizando:
-    * **`models.py`:** Define a estrutura das tabelas do banco de dados (via SQLAlchemy ORM).
-    * **`schemas.py`:** Define os schemas de dados para validação na API (via Pydantic), garantindo que apenas dados válidos e bem-formados sejam aceitos e retornados.
-    * **`anchors.json`:** Um arquivo de configuração para persistir as posições fixas das âncoras no pátio.
+Segurança Empresarial: Autenticação via Firebase Authentication e controle de acesso baseado em perfis (ADMIN, USUARIO) via Spring Security.
 
-### ✅ Organização do Código e Documentação Técnica | `(até 20 pts)`
+Frontend (Thymeleaf/Tailwind CSS): Interface web responsiva com Internacionalização (i18n), suportando Português, Inglês e Espanhol.
 
-A base de código do projeto foi organizada com um claro princípio de **separação de responsabilidades**, facilitando a manutenção e a escalabilidade.
+## 5. Atendimento aos Critérios da Sprint Final (4)
 
-* **Backend (`radarmotu-api`):**
-    * `main.py`: Ponto de entrada da aplicação.
-    * `routers/`: Define os endpoints da API (ex: `/vehicles`, `/location`), separando a lógica de roteamento.
-    * `services/` e `estimator.py`: Contêm a lógica de negócio principal, incluindo o algoritmo de triangulação.
-    * `database.py`: Gerencia a conexão e a sessão com o banco de dados.
+Critério de AvaliaçãoComo o Ecossistema Mottu Atende(até 60 pts) Funcionalidade técnica da solução (ponta a ponta)Fluxo de dados demonstrado: Hardware , API Python , API Java , App/Dashboard. O sistema opera em campo (localização) e no escritório (gestão), garantindo a funcionalidade completa.
 
-* **Frontend (`radarmotu-app`):**
-    * `screens/`: Cada arquivo (`.tsx`) representa uma tela do aplicativo (ex: `MapaScreen`, `RadarProximidadeScreen`).
-    * `components/`: Armazena componentes reutilizáveis da interface (ex: `VehicleCard`).
-    * `services/`: Centraliza a lógica de comunicação com a nossa API.
+(até 20 pts) Integração com demais disciplinas (App, API, Banco, DevOps)Nível Máximo de Integração: IoT (ESP32) + Mobile (React Native) + Backend (Python/FastAPI) + Backend Corporativo (Java/Spring Boot) + Banco de Dados (Oracle DB) + Segurança (Firebase). A comunicação entre os backends via endpoints dedicados é a prova da integração.(até 10 pts) Apresentação em vídeo (clareza, domínio, coesão)O vídeo demonstra o fluxo completo, desde a busca da moto no App até a consulta administrativa no Dashboard Web. 
 
-* **Documentação:** Este arquivo `README.md` serve como a documentação técnica central do projeto.
+Todos os membros do grupo participam da explicação e da demonstração.
 
-## 4. Demonstração em Vídeo
+(até 10 pts) Organização do repositório e documentaçãoRepositórios separados por disciplina (Radar Motu e Mottu Web), cada um com seu README detalhado e esta documentação unificada que explica a arquitetura completa.
 
-Para uma visão completa da solução em funcionamento, desde o escaneamento da placa até a localização em tempo real com o radar, assista à nossa apresentação e demonstração no YouTube.
+## 6. Demonstração em Vídeo
+
+Para uma visão completa e operacional da solução, unindo a precisão do Radar Motu e a gestão do Mottu Web, assista à nossa apresentação final.
 
 > ### 🎥 **[ASSISTIR AO VÍDEO DE DEMONSTRAÇÃO NO YOUTUBE]**
-> *https://www.youtube.com/watch?v=MCH5RcNdic0*
+> *https://youtu.be/tbgaiadZxA4*
 
 ---
 
-## 5. Tecnologias Utilizadas
+## 7. Tecnologias Utilizadas
 
-Este projeto foi construído com uma combinação de tecnologias modernas e eficientes, escolhidas para garantir desempenho, escalabilidade e uma ótima experiência de desenvolvimento.
+Este projeto foi construído com uma combinação de tecnologias de ponta, divididas entre as frentes IoT e Corporativa.
 
-| Categoria | Tecnologias |
-| :--- | :--- |
-| **Backend** | ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=for-the-badge&logo=fastapi&logoColor=white) ![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-D71F00?style=for-the-badge&logo=sqlalchemy&logoColor=white) |
-| **Frontend (Mobile)** | ![React Native](https://img.shields.io/badge/React_Native-20232A?style=for-the-badge&logo=react&logoColor=61DAFB) ![Expo](https.img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white) |
-| **Hardware (IoT)** | ![ESP32](https://img.shields.io/badge/ESP32-E7332A?style=for-the-badge&logo=espressif&logoColor=white) ![Arduino IDE](https://img.shields.io/badge/Arduino_IDE-00979D?style=for-the-badge&logo=arduino&logoColor=white) ![Bluetooth](https://img.shields.io/badge/Bluetooth_BLE-0082FC?style=for-the-badge&logo=bluetooth&logoColor=white) |
-| **Ferramentas & DevOps** | ![VSCode](https://img.shields.io/badge/VSCode-007ACC?style=for-the-badge&logo=visual-studio-code&logoColor=white) ![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white) ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white) |
+ChaveIoT & MobileESP32 (Âncoras/Tags), BLE, Python (FastAPI), React Native (Expo), SQLiteBackend Corporativo☕ Java 21, 🍃 Spring Boot 3, 🛡️ Spring Security, 🔥 Firebase Admin SDK, 🎨 ThymeleafBanco de Dados🗄️ Oracle Database 23c, 🔄 Flyway, Spring Data JPAFerramentas & DevOps
 
-## 6. Estrutura do Projeto
+## 8. Estrutura do Projeto
 
-O código-fonte foi organizado em um formato de monorepo, separando de forma clara e lógica as três principais frentes do projeto: `hardware`, `radarmotu-api` (backend) e `radarmotu-app` (frontend). Essa abordagem facilita o desenvolvimento, a manutenção e a escalabilidade da solução.
+O código-fonte está organizado em dois repositórios principais, refletindo a arquitetura de microserviços/sistemas acoplados que compõem a solução:
 
-## 6. Estrutura do Projeto
+🌐 Repositório Mottu Web (Gerenciamento)
+URL: https://github.com/carmipa/challenge_2025_2_semestre_mottu_sprint4/tree/main/Java_Advanced
 
-O código-fonte foi organizado em um formato de monorepo, separando de forma clara e lógica as três principais frentes do projeto: `hardware`, `radarmotu-api` (backend) e `radarmotu-app` (frontend). Essa abordagem facilita o desenvolvimento, a manutenção e a escalabilidade da solução.
+Função: Contém o backend Java (Spring Boot) e o frontend web (Thymeleaf). É o ponto central para gestão, segurança e persistência de dados no Oracle DB.
 
-### 📁 `radarmotu-api` (Backend)
+📶 Repositório Radar Motu (IoT & Mobile)
+URL: https://github.com/ArthurBispo00/Sprint3-Radar-Mottu-IOT
 
-A API segue uma arquitetura robusta e modular, inspirada nas melhores práticas de desenvolvimento com FastAPI.
+Função: Contém o código do hardware (ESP32/Arduino), a API Python (FastAPI) de triangulação e o aplicativo mobile (React Native). É o motor de localização do sistema.
 
-```t
-radarmotu-api/
-└── app/
-    ├── routers/        # Define os endpoints da API (as "rotas")
-    ├── services/       # Contém a lógica de negócio principal
-    ├── .env.example    # Exemplo de variáveis de ambiente
-    ├── anchors.json    # Configuração das posições das âncoras
-    ├── database.py     # Gerencia a conexão com o banco de dados
-    ├── estimator.py    # Módulo com o algoritmo de triangulação/localização
-    ├── main.py         # Ponto de entrada principal da aplicação FastAPI
-    ├── models.py       # Define as tabelas do banco de dados (SQLAlchemy)
-    ├── schemas.py      # Define os schemas de dados para validação (Pydantic)
-    ├── security.py     # Lógica de autenticação e segurança
-    └── radarmotu.db    # Arquivo do banco de dados SQLite
-```
+## 9. Como Rodar o Projeto
 
-main.py: Inicializa a aplicação e inclui os roteadores.
+Devido à arquitetura integrada, o sistema requer a execução de dois backends e do App Mobile. Consulte os README específicos de cada repositório para detalhes de instalação e pré-requisitos.
 
-routers/: Cada arquivo aqui define um grupo de endpoints (ex: /vehicles, /tags), mantendo o código de roteamento organizado.
+Pré-requisitos Adicionais (Mottu Web)
+☕ Java 21+
 
-services/ e estimator.py: O coração da API. services orquestra as regras de negócio, enquanto estimator.py contém a lógica matemática para calcular a posição do veículo com base no RSSI.
+🗄️ Oracle Database 23c
 
-models.py e schemas.py: Trabalham juntos para garantir que os dados que entram e saem da API e do banco de dados sejam sempre bem estruturados e validados.
+🔥 Configuração do Firebase (Service Account e chaves)
 
-📁 radarmotu-app (Frontend)
-O aplicativo móvel foi estruturado de forma a separar a lógica da interface, facilitando a reutilização de componentes e a manutenção das telas.
+Sequência de Execução
+Inicie o Oracle Database.
 
-```t
-radarmotu-app/
-├── assets/             # Imagens, fontes e outros arquivos estáticos
-├── components/         # Componentes de UI reutilizáveis (ex: botões, cards)
-│   └── VehicleCard.tsx
-├── config/             # Arquivos de configuração
-│   └── env.ts
-├── screens/            # Cada arquivo é uma tela do aplicativo
-│   ├── HomeScreen.tsx
-│   ├── MapaScreen.tsx
-│   └── RadarProximidadeScreen.tsx
-├── services/           # Lógica de comunicação com a API backend
-├── App.tsx             # Componente raiz do aplicativo
-└── package.json        # Dependências e scripts do projeto
-```
+Inicie o Backend Java (Mottu Web): Configure e execute MottuApplication.java (via IDE ou ./gradlew bootRun).
 
-screens/: Contém a estrutura principal de cada tela visível para o usuário. A lógica de cada tela é encapsulada aqui.
+Inicie o Backend Python (Radar Motu - IoT API): Configure e execute uvicorn app.main:app --reload.
 
-components/: Peças fundamentais da nossa interface. Ao criar componentes como VehicleCard.tsx, evitamos a repetição de código e mantemos um design consistente.
+Inicie o Hardware (Âncoras e TAG): Ligue os dispositivos ESP32.
 
-services/: Esta pasta abstrai toda a complexidade da comunicação HTTP. As telas chamam funções simples daqui (ex: getVehicleLocation(plate)) sem precisar saber os detalhes da API.
+Inicie o Frontend Mobile (Radar Motu - App): Execute npx expo start e abra no emulador/dispositivo.
 
-config/: Centraliza configurações importantes, como o endereço da nossa API, facilitando a troca entre ambientes de desenvolvimento e produção.
-
-## 7. Como Rodar o Projeto do Zero
+## 10. Como Rodar o Projeto app e api
 
 Siga os passos abaixo para configurar e executar o ambiente de desenvolvimento completo em sua máquina local.
 
